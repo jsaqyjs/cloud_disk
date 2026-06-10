@@ -1,6 +1,6 @@
 # CloudDisk
 > 基于go-zero,gorm实现，初始化需要安装好go-zero的需求。
-> 
+> 上传平台华为云
 使用到的命令
 ```text
 #创建API服务
