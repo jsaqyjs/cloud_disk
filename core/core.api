@@ -1,0 +1,198 @@
+syntax = "v1"
+
+service core-api {
+	@handler User
+	post /user/login (LoginRequest) returns (LoginReply)
+
+	@handler SendEmail
+	post /user/send/code (SendCodeRequest) returns (SendCodeReply)
+
+	@handler UserDetail
+	get /user/detail (DetailRequest) returns (DetailReply)
+
+	@handler UserRegister
+	post /user/register (RegisterRequest) returns (RegisterReply)
+
+	//获取资源详情
+	@handler ShareBasicDetail
+	get /share/basic/detail (ShareBasicDetailRequest) returns (ShareBasicDetailReply)
+}
+
+@server (
+	middleware: Auth
+)
+service core-api {
+	@handler FileUpload
+	post /file/upload (FileUploadRequest) returns (FileUploadReply)
+
+	@handler UserRepositorySave
+	post /user/repository/save (UserRepositorySaveRequest) returns (UserRepositorySaveReply)
+
+	@handler UserFileList
+	get /user/file/list (UserFileListRequest) returns (UserFileListReply)
+
+	// 用户文件修改
+	@handler UserFileNameUpdate
+	post /user/file/name/update (UserFileNameUpdateRequest) returns (UserFileNameUpdateReply)
+
+	// 用户文件夹创建
+	@handler UserFolderCreate
+	post /user/folder/create (UserFolderCreateRequest) returns (UserFolderCreateReply)
+
+	// 用户文件删除
+	@handler UserFileDelete
+	delete /user/file/delete (UserFileDeleteRequest) returns (UserFileDeleteReply)
+
+	// 用户文件移动
+	@handler UserFileMove
+	put /user/file/move (UserFileMoveRequest) returns (UserFileMoveReply)
+
+	//创建分享记录
+	@handler ShareBasicCreate
+	post /share/basic/create (ShareBasicCreateRequest) returns (ShareBasicCreateReply)
+
+	//资源保存
+	@handler ShareBasicSave
+	post /share/basic/save (ShareBasicSaveRequest) returns (ShareBasicSaveReply)
+}
+
+type ShareBasicSaveRequest {
+	UserRepositoryIdentity string `json:"user_repository_identity"` // 可选
+	ParentId               int64  `json:"parent_id"`
+}
+
+type ShareBasicSaveReply {
+	Identity string `json:"identity"`
+}
+
+type ShareBasicDetailRequest {
+	Identity string `json:"identity"`
+}
+
+type ShareBasicDetailReply {
+	Name               string `json:"name"`
+	Size               int    `json:"size"`
+	Ext                string `json:"ext"`
+	Path               string `json:"path"`
+	RepositoryIdentity string `json:"repository_identity,optional"` // 可选
+}
+
+type ShareBasicCreateRequest {
+	UserRepositoryIdentity string `json:"user_repository_identity"`
+	ExpiredTime            int64  `json:"expied_time"`
+}
+
+type ShareBasicCreateReply {
+	Identity string `json:"identity"`
+}
+
+type UserFileMoveRequest {
+	Identity       string `json:"identity"`
+	ParentIdentity string `json:"parent_identity"`
+}
+
+type UserFileMoveReply {}
+
+type UserFileDeleteRequest {
+	Identity string `json:"identity"`
+}
+
+type UserFileDeleteReply {}
+
+type UserFolderCreateRequest {
+	ParentId int64  `json:"parent_id"`
+	Name     string `json:"name"`
+}
+
+type UserFolderCreateReply {
+	Identity string `json:"identity"`
+}
+
+type UserFileNameUpdateRequest {
+	Identity string `json:"identity"`
+	Name     string `json:"name"`
+}
+
+type UserFileNameUpdateReply {}
+
+type UserFileListRequest {
+	Id   int64 `json:"id,optional"`
+	Page int   `json:"page,optional"`
+	Size int   `json:"size,optional"`
+}
+
+type UserFileListReply {
+	List  []*UserFile `json:"list"`
+	Count int64       `json:"count"`
+}
+
+type UserFile {
+	Id                 int64  `json:"id"`
+	Name               string `json:"name"`
+	Size               int    `json:"size"`
+	Ext                string `json:"ext"`
+	Path               string `json:"path"`
+	RepositoryIdentity string `json:"repositoryIdentity"`
+	Identity           string `json:"identity"`
+}
+
+type UserRepositorySaveRequest {
+	ParentID           int64  `json:"parent,optional"` // 可选
+	RepositoryIdentity string `json:"repositoryIdentity,optional"` // 可选
+	Ext                string `json:"ext,optional"` // 可选
+	Name               string `json:"name"`
+}
+
+type UserRepositorySaveReply {}
+
+type FileUploadRequest {
+	Hash string `json:"hash,optional"` // 可选
+	Name string `json:"name,optional"` // 可选
+	Ext  string `json:"ext,optional"` // 可选
+	Size int64  `json:"size,optional"` // 可选
+	Path string `json:"path,optional"` // 可选
+}
+
+type FileUploadReply {
+	Identity string `json:"identity"`
+	Ext      string `json:"ext"`
+	Name     string `json:"name"`
+}
+
+type RegisterRequest {
+	Name     string `json:"name"`
+	Password string `json:"password"`
+	Email    string `json:"email"`
+	Code     string `json:"code"`
+}
+
+type RegisterReply {
+	Message string `json:"message"`
+}
+
+type SendCodeRequest {
+	Email string `json:"email"`
+}
+
+type SendCodeReply {
+	Message string `json:"message"`
+}
+
+type LoginRequest {
+	Name     string `json:"name"`
+	Password string `json:"password"`
+}
+
+type LoginReply {
+	Token string `json:"token"`
+}
+
+type DetailRequest {
+	Identity string `json:"identity"`
+}
+
+type DetailReply {
+	Name  string `json:"name"`
+	Email string `json:"email"`
+}
+
